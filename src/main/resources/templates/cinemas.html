@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Distopia — Cinémas</title>
+    <link rel="stylesheet" th:href="@{/css/cinemas.css}" />
+</head>
+
+<body>
+<div layout:fragment="content">
+
+    <!-- header -->
+    <div class="container py-4">
+        <header class="page-hero page-hero--with-panel page-hero--image page-hero--cinemas">
+            <p class="page-hero-eyebrow">Réseau Distopia</p>
+            <h1 class="page-hero-title">Nos cinémas</h1>
+            <p class="page-hero-lead">Trouvez la salle la plus proche de chez vous et découvrez ses films à l’affiche</p>
+            <ul class="page-hero-stats">
+                <li class="page-hero-stat">
+                    <strong th:text="${cinemaPage.totalElements}">21</strong>
+                    <span th:text="${cinemaPage.totalElements > 1 ? 'cinémas' : 'cinéma'}">cinémas</span>
+                </li>
+                <li class="page-hero-stat">
+                    <strong th:text="${#lists.size(departments)}">12</strong>
+                    <span th:text="${#lists.size(departments) > 1 ? 'départements' : 'département'}">départements</span>
+                </li>
+            </ul>
+        </header>
+
+        <div class="page-hero-panel">
+        <form th:action="@{/cinemas}" method="get" class="row g-3 align-items-end">
+
+            <div class="col-md-6 col-lg-3">
+                <label for="department" class="form-label fw-semibold">Département</label>
+                <select id="department" name="department" class="form-select">
+                    <option value="">-- Tous les départements --</option>
+                    <option th:each="dept : ${departments}"
+                            th:value="${dept}"
+                            th:text="${dept}"
+                            th:selected="${dept == selectedDepartment}">
+                    </option>
+                </select>
+            </div>
+
+            <!-- town filter -->
+            <div class="col-md-6 col-lg-3">
+                <label for="town" class="form-label fw-semibold">Ville</label>
+                <select id="town" name="townId" class="form-select">
+                    <option value="">-- Toutes les villes --</option>
+                    <option th:each="t : ${towns}"
+                            th:value="${t.id}"
+                            th:text="${t.name}"
+                            th:selected="${selectedTownId != null and t.id == selectedTownId}">
+                    </option>
+                </select>
+            </div>
+
+            <!-- keyword-->
+            <div class="col-md">
+                <label for="keyword" class="form-label fw-semibold">Mot-clé</label>
+                <input id="keyword" type="text" name="keyword" class="form-control"
+                       placeholder="Nom du cinéma..."
+                       th:value="${keyword}"/>
+            </div>
+
+            <!-- buttons -->
+            <div class="col-md-auto">
+                <div class="d-flex gap-2 h-100 align-items-end">
+
+                    <button type="submit"
+                            class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-search"></i>
+                        Rechercher
+                    </button>
+
+                    <a th:href="@{/cinemas}"
+                       class="btn btn-outline-secondary d-flex align-items-center justify-content-center px-3"
+                       aria-label="Réinitialiser la recherche" title="Réinitialiser la recherche">
+                        <i class="bi bi-x" aria-hidden="true"></i>
+                    </a>
+
+                </div>
+            </div>
+        </form>
+        </div>
+
+        <!-- results -->
+        <p th:if="${keyword != null and !keyword.isBlank()}"
+           class="text-muted mb-3">
+            <span th:text="${cinemas.size()}"></span> cinéma(s) trouvé(s)
+            pour &laquo;<span th:text="${keyword}" class="fw-semibold text-body"></span>&raquo;
+        </p>
+
+        <!-- cards -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 row-cols-xxl-4 g-4"
+             th:if="${!cinemas.isEmpty()}">
+
+            <div class="col" th:each="cinema : ${cinemas}">
+
+                <div class="card cinema-card h-100 border-0 shadow-sm">
+
+                    <!-- img -->
+                    <div class="cinema-cover-wrapper">
+
+                        <img th:if="${cinema.imageUrl != null and !cinema.imageUrl.isBlank()}"
+                             th:src="@{${cinema.imageUrl}}"
+                             th:alt="${cinema.name}"
+                             class="cinema-cover"
+                             loading="lazy"
+                             alt="Couverture non disponible"/>
+
+                        <img th:unless="${cinema.imageUrl != null and !cinema.imageUrl.isBlank()}"
+                             src="https://picsum.photos/seed/cinema-default/800/500"
+                             th:alt="${cinema.name}"
+                             class="cinema-cover"
+                             loading="lazy"
+                             alt="Couverture non disponible"/>
+
+                        <!-- overlay -->
+                        <div class="cinema-overlay"></div>
+
+                        <!-- badge -->
+                        <div class="cinema-top-content">
+
+                        </div>
+
+                        <!-- title inside image -->
+                        <div class="cinema-bottom-content">
+
+                            <h2 class="h4 fw-bold text-white mb-1"
+                                th:text="${cinema.name}">Nom du Cinéma
+                            </h2>
+
+                            <div th:if="${cinema.town != null}"
+                                 class="text-white-50 small d-flex align-items-center gap-2">
+                                <i class="bi bi-geo-alt-fill"></i>
+                                <span th:text="${cinema.town.name}"></span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-body d-flex flex-column p-4">
+                        <!-- address -->
+                        <div th:if="${cinema.address != null and !cinema.address.isBlank()}"
+                             class="cinema-info-box mb-4">
+
+                            <div class="d-flex gap-3 align-items-start">
+                                <div class="cinema-info-icon">
+                                    <i class="bi bi-pin-map-fill"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-uppercase fw-bold text-muted mb-1">
+                                        Adresse
+                                    </div>
+                                    <div class="small text-body"
+                                         th:text="${cinema.address}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- actions : liens secondaires sur une ligne, bouton principal pleine largeur dessous -->
+                        <div class="cinema-actions mt-auto">
+                            <div class="cinema-links"
+                                 th:if="${(cinema.latitude != null and cinema.longitude != null) or (cinema.website != null and !cinema.website.isBlank())}">
+                                <a th:if="${cinema.latitude != null and cinema.longitude != null}"
+                                   th:href="'https://www.google.com/maps?q=' + ${cinema.latitude} + ',' + ${cinema.longitude}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-map-fill me-1" aria-hidden="true"></i>
+                                    Itinéraire<span class="visually-hidden"> (nouvel onglet)</span>
+                                </a>
+
+                                <a th:if="${cinema.website != null and !cinema.website.isBlank()}"
+                                   th:href="${cinema.website}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-globe2 me-1" aria-hidden="true"></i>
+                                    Site web<span class="visually-hidden"> (nouvel onglet)</span>
+                                </a>
+                            </div>
+
+                            <a th:href="@{/movies(cinemaId=${cinema.id})}"
+                               class="btn btn-primary w-100">
+                                <i class="bi bi-film me-2" aria-hidden="true"></i>
+                                Voir les films
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+            <!-- pagination---->
+            <nav th:if="${cinemaPage.totalPages > 1}" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item"
+                        th:classappend="${currentPage == 0} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/cinemas(
+                    keyword=${keyword},
+                    department=${selectedDepartment},
+                    townId=${selectedTownId},
+                    page=0)}">
+                            «
+                        </a>
+                    </li>
+
+                    <li class="page-item"
+                        th:classappend="${currentPage == 0} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/cinemas(
+                    keyword=${keyword},
+                    department=${selectedDepartment},
+                    townId=${selectedTownId},
+                    page=${currentPage - 1})}">
+                            ‹
+                        </a>
+                    </li>
+
+                    <li th:each="i : ${#numbers.sequence(
+                currentPage > 2 ? currentPage - 2 : 0,
+                currentPage + 2 < cinemaPage.totalPages - 1 ?
+                currentPage + 2 :
+                cinemaPage.totalPages - 1)}"
+                        class="page-item"
+                        th:classappend="${i == currentPage} ? 'active'">
+
+                        <a class="page-link"
+                           th:text="${i + 1}"
+                           th:href="@{/cinemas(
+                    keyword=${keyword},
+                    department=${selectedDepartment},
+                    townId=${selectedTownId},
+                    page=${i})}">
+                        </a>
+                    </li>
+
+                    <li class="page-item"
+                        th:classappend="${currentPage >= cinemaPage.totalPages - 1} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/cinemas(
+                    keyword=${keyword},
+                    department=${selectedDepartment},
+                    townId=${selectedTownId},
+                    page=${currentPage + 1})}">
+                            ›
+                        </a>
+                    </li>
+
+                    <li class="page-item"
+                        th:classappend="${currentPage >= cinemaPage.totalPages - 1} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/cinemas(
+                    keyword=${keyword},
+                    department=${selectedDepartment},
+                    townId=${selectedTownId},
+                    page=${cinemaPage.totalPages - 1})}">
+                            »
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+</div>
+
+</body>
+</html>

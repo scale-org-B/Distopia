@@ -1,0 +1,97 @@
+@startuml
+left to right direction
+title Distopia - entities
+
+
+class User {
+    - Long id
+    - String username
+    - String password
+    - String email
+    - Role role
+    + getAuthorities()
+}
+
+enum Role {
+    USER
+    ADMIN
+}
+
+class Town {
+    - Long id
+    - String name
+}
+
+class Cinema {
+    - Long id
+    - String name
+    - String address
+    - String website
+    - Double latitude
+    - Double longitude
+    - String imageUrl
+    - String department
+    - boolean deleted
+    + buildMapsUrl()
+}
+
+class Movie {
+    - Long id
+    - Long tmdbId
+    - String title
+    - String description
+    - int duration
+    - String genre
+    - boolean deleted
+    - String imageUrl
+    - String trailerUrl
+    - LocalDate releaseDate
+    + getFormattedDuration()
+    + getShortReleaseDate()
+}
+
+class Seance {
+    - Long id
+    - LocalDateTime dateTime
+    - int availableSeats
+    - BigDecimal price
+    - boolean active
+}
+
+class Reservation {
+    - Long id
+    - LocalDateTime reservedAt
+    - int quantity
+    - BigDecimal unitPriceAtBooking
+}
+
+package "MongoDB (document import_logs)" {
+    class ImportLog <<document>> {
+        - String id
+        - ImportType type
+        - LocalDateTime importedAt
+        - String username
+        - String summary
+        - Map<String, Object> details
+        - List<String> warnings
+    }
+
+    enum ImportType {
+        TMDB_MOVIE
+        TMDB_NOW_PLAYING
+        CINEMA_CSV
+    }
+}
+
+ImportLog --> ImportType
+
+User --> Role
+
+Town "1" <-- "0..*" Cinema : belongs to
+Cinema "0..*" -- "0..*" Movie : screens
+Movie "1" <-- "0..*" Seance : scheduled as
+Cinema "1" <-- "0..*" Seance : hosts
+User "1" <-- "0..*" Reservation : makes
+Seance "1" <-- "0..*" Reservation : concerns
+
+@enduml
